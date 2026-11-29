@@ -42,4 +42,12 @@ class OrderRulesTest {
         assertThatThrownBy(() -> OrderService.validateProtection(Side.SELL, d("100"), d("95"), null))
                 .isInstanceOf(DomainException.class).hasMessageContaining("BUY");
     }
+
+    @Test
+    void limitAndStopTriggerAtExactBoundaryPrices() {
+        assertThat(OrderMatcher.limitCrossed(Side.BUY, d("100.00"), d("100"))).isTrue();
+        assertThat(OrderMatcher.limitCrossed(Side.SELL, d("100.00"), d("100"))).isTrue();
+        assertThat(OrderMatcher.stopReached(Side.BUY, d("100.00"), d("100"))).isTrue();
+        assertThat(OrderMatcher.stopReached(Side.SELL, d("100.00"), d("100"))).isTrue();
+    }
 }
