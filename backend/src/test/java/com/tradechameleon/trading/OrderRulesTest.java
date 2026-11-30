@@ -50,4 +50,14 @@ class OrderRulesTest {
         assertThat(OrderMatcher.stopReached(Side.BUY, d("100.00"), d("100"))).isTrue();
         assertThat(OrderMatcher.stopReached(Side.SELL, d("100.00"), d("100"))).isTrue();
     }
+
+    @Test
+    void protectionRejectsLevelsEqualToEntryAndSellTakeProfit() {
+        assertThatThrownBy(() -> OrderService.validateProtection(Side.BUY, d("100"), d("100.00"), null))
+                .isInstanceOf(DomainException.class).hasMessageContaining("below");
+        assertThatThrownBy(() -> OrderService.validateProtection(Side.BUY, d("100"), null, d("100.00")))
+                .isInstanceOf(DomainException.class).hasMessageContaining("above");
+        assertThatThrownBy(() -> OrderService.validateProtection(Side.SELL, d("100"), null, d("110")))
+                .isInstanceOf(DomainException.class).hasMessageContaining("BUY");
+    }
 }
