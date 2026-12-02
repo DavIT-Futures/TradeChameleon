@@ -37,4 +37,18 @@ class TenantSettingsDiffTest {
         var s = settings("Aurora", THEME, true, null);
         assertThat(TenantDirectory.diff("", s, s)).isEmpty();
     }
+
+    @Test
+    void reportsLimitTransitionsBetweenNullAndDecimalValues() {
+        var unlimited = settings("Aurora", THEME, true, null);
+        var capped = settings("Aurora", THEME, true, new BigDecimal("500.00"));
+        var raised = settings("Aurora", THEME, true, new BigDecimal("750.50"));
+
+        assertThat(TenantDirectory.diff("", unlimited, capped))
+                .containsExactly("limits.maxOrderValue: null → 500.00");
+        assertThat(TenantDirectory.diff("", capped, raised))
+                .containsExactly("limits.maxOrderValue: 500.00 → 750.50");
+        assertThat(TenantDirectory.diff("", raised, unlimited))
+                .containsExactly("limits.maxOrderValue: 750.50 → null");
+    }
 }
