@@ -51,4 +51,15 @@ class TenantSettingsDiffTest {
         assertThat(TenantDirectory.diff("", raised, unlimited))
                 .containsExactly("limits.maxOrderValue: 750.50 → null");
     }
+
+    @Test
+    void prefixesReportedPathsAndDetectsAssetClassChanges() {
+        var before = settings("Aurora", THEME, true, new BigDecimal("250.00"));
+        var after = new TenantSettings("Aurora", "", "en-GB", "GBP",
+                List.of(AssetClass.STOCK, AssetClass.CRYPTO), 5, "monogram", THEME,
+                before.features(), new Tenant.Limits(new BigDecimal("250"), null));
+
+        assertThat(TenantDirectory.diff("broker.", before, after))
+                .containsExactly("broker.allowedAssetClasses: [STOCK] → [STOCK, CRYPTO]");
+    }
 }
