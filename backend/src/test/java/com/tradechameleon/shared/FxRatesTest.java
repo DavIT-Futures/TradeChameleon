@@ -31,4 +31,11 @@ class FxRatesTest {
         assertThatThrownBy(() -> FxRates.convert(BigDecimal.ONE, "USD", "XXX"))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    void convertsDirectUsdPairsAndZeroAmountWithFourDecimalScale() {
+        assertThat(FxRates.convert(new BigDecimal("100"), "JPY", "USD")).isEqualByComparingTo("0.6670");
+        assertThat(FxRates.convert(new BigDecimal("100"), "USD", "JPY")).isEqualByComparingTo("14992.5037");
+        assertThat(FxRates.convert(BigDecimal.ZERO, "EUR", "PLN")).isEqualByComparingTo("0.0000");
+    }
 }
