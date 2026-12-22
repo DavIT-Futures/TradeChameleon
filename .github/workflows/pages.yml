@@ -1,5 +1,5 @@
-# Publishes the technical guide (docs/guide.html) to GitHub Pages on every push to main.
-name: Publish guide
+# Publishes the site in docs/ (product page + technical wiki) to GitHub Pages on every push to main.
+name: Publish site
 
 on:
   push:
@@ -29,7 +29,6 @@ jobs:
         run: |
           mkdir -p site
           cp -r docs/* site/
-          cp docs/guide.html site/index.html
           touch site/.nojekyll
 
       - uses: actions/configure-pages@v5

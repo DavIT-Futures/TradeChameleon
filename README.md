@@ -2,7 +2,7 @@
 
 [![Release](https://img.shields.io/github/v/release/DavIT-Futures/TradeChameleon?color=brightgreen&label=Release)](https://github.com/DavIT-Futures/TradeChameleon/releases/latest)
 [![CI](https://github.com/DavIT-Futures/TradeChameleon/actions/workflows/ci.yml/badge.svg)](https://github.com/DavIT-Futures/TradeChameleon/actions/workflows/ci.yml)
-[![Guide](https://github.com/DavIT-Futures/TradeChameleon/actions/workflows/pages.yml/badge.svg)](https://davit-futures.github.io/TradeChameleon/)
+[![Site](https://github.com/DavIT-Futures/TradeChameleon/actions/workflows/pages.yml/badge.svg)](https://davit-futures.github.io/TradeChameleon/)
 [![Java 25](https://img.shields.io/badge/Java-25-ED8B00?logo=openjdk&logoColor=white)](https://openjdk.org/projects/jdk/25/)
 [![Spring Boot 4](https://img.shields.io/badge/Spring%20Boot-4.2-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
 [![Angular 21](https://img.shields.io/badge/Angular-21-DD0031?logo=angular&logoColor=white)](https://angular.dev/)
@@ -26,9 +26,11 @@ whole tools (screener, calendar, risk view…) or cap order sizes, enforced by t
 | React client | React 19, Vite, React Router, TanStack Query, `useSyncExternalStore`, Vitest + Testing Library |
 | Styling | Plain modern CSS shared by both clients, themed with custom properties |
 
-📘 **Technical guide (45 chapters, Polish/English, Mermaid diagrams, real code and real API responses):
-[davit-futures.github.io/TradeChameleon](https://davit-futures.github.io/TradeChameleon/)**. The source is
-[`docs/guide.html`](docs/guide.html); the [Publish guide](.github/workflows/pages.yml) workflow deploys it to GitHub Pages on every push to `main`.
+🌐 **Product page: [davit-futures.github.io/TradeChameleon](https://davit-futures.github.io/TradeChameleon/)**, source in [`docs/index.html`](docs/index.html).
+
+📘 **Technical wiki (45 chapters, Polish/English, Mermaid diagrams, real code and real API responses):
+[davit-futures.github.io/TradeChameleon/wiki](https://davit-futures.github.io/TradeChameleon/wiki/)**, source in
+[`docs/wiki/index.html`](docs/wiki/index.html). The [Publish site](.github/workflows/pages.yml) workflow deploys both to GitHub Pages on every push to `main`.
 
 ## Trading features
 
@@ -125,7 +127,7 @@ angular-client/   Angular 21 client
 react-client/     React 19 client
 shared/styles/    CSS design system shared by both clients
 openapi/          OpenAPI contract (source of the TypeScript types)
-docs/guide.html   Technical guide (PL/EN)
+docs/             Product page (index.html) and technical wiki (wiki/, PL/EN)
 compose.yaml      PostgreSQL for local development
 legacy/dotnet/    Earlier C# scaffolding, kept for reference
 ```

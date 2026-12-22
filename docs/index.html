@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TradeChameleon · White-label trading platform</title>
+<meta name="description" content="One trading platform that takes on the look, currency and rules of every broker. Six demo brokers, 37 instruments, live simulated prices, open source." />
+<meta property="og:title" content="TradeChameleon · White-label trading platform" />
+<meta property="og:description" content="One trading platform that takes on the look and the rules of every broker." />
+<meta property="og:image" content="https://davit-futures.github.io/TradeChameleon/img/screens/social.jpg" />
+<meta property="og:url" content="https://davit-futures.github.io/TradeChameleon/" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
+<script>
+  // The technical guide used to live on this address: send its old chapter links (/#user-management) to the wiki.
+  if (location.hash && !['#top', '#brokers', '#tools', '#mobile', '#console', '#run'].includes(location.hash)) {
+    location.replace('wiki/' + location.hash);
+  }
+</script>
+<style>
+  /* The page wears the selected broker's theme: the values below are the ones the API returns for it. */
+  :root {
+    --primary: #0f766e; --on-primary: #fff; --accent: #f59e0b; --bg: #f3f6f5; --surface: #fff; --text: #0f1f1c; --muted: #5b6b67;
+    --radius: 12px; --head: "Segoe UI Semibold", Inter, system-ui, sans-serif; --head-weight: 600;
+    --line: color-mix(in oklab, var(--text) 14%, transparent);
+    --body: "Segoe UI", Inter, system-ui, sans-serif;
+    color-scheme: light;
+  }
+  [data-broker="kestrel"] { --primary: #818cf8; --on-primary: #0b1020; --accent: #22d3ee; --bg: #0b1020; --surface: #141b2d; --text: #e6e9f2; --muted: #8b93a7; --radius: 4px; --head: "Cascadia Mono", "IBM Plex Mono", ui-monospace, monospace; color-scheme: dark; }
+  [data-broker="wisla"] { --primary: #b91c1c; --accent: #1d4ed8; --bg: #fbf8f3; --text: #1f1a17; --muted: #6b625c; --radius: 2px; --head: Georgia, "Times New Roman", serif; }
+  [data-broker="sakura"] { --primary: #db2777; --accent: #7c3aed; --bg: #fff7fa; --text: #2a1720; --muted: #7a6070; --radius: 20px; --head: "Yu Gothic UI Semibold", "Hiragino Sans", "Segoe UI", sans-serif; }
+  [data-broker="alpenrose"] { --primary: #14532d; --accent: #b45309; --bg: #f7f5ef; --surface: #fffdf8; --text: #1c1917; --muted: #6b6358; --radius: 6px; --head: Georgia, "Palatino Linotype", serif; }
+  [data-broker="pulse"] { --primary: #a3e635; --on-primary: #0a0a12; --accent: #f472b6; --bg: #0a0a12; --surface: #151521; --text: #f4f4f8; --muted: #9a9ab0; --radius: 16px; --head: "Segoe UI Black", "Segoe UI", system-ui, sans-serif; --head-weight: 900; color-scheme: dark; }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 1.0625rem/1.6 var(--body); transition: background-color .45s, color .45s; }
+  [data-lang="pl"] .en, [data-lang="en"] .pl { display: none !important; }
+  h1, h2, h3, p, figure, dl, dd, ul { margin: 0; }
+  h1, h2, h3 { font-family: var(--head); font-weight: var(--head-weight); line-height: 1.12; text-wrap: balance; }
+  h2 { font-size: clamp(1.7rem, 1.2rem + 1.9vw, 2.6rem); }
+  h3 { font-size: 1.3rem; }
+  p { text-wrap: pretty; }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; height: auto; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .wrap { width: min(100% - 2.5rem, 1240px); margin-inline: auto; }
+  .soft { color: var(--muted); }
+
+  .bar { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); transition: background-color .45s; }
+  .bar .wrap { display: flex; align-items: center; gap: 1.6rem; min-height: 3.75rem; }
+  .bar a { text-decoration: none; font-size: .97rem; white-space: nowrap; }
+  .bar a:hover { text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 2px; }
+  .bar .home { font-weight: 650; margin-right: auto; }
+  .bar .wiki { font-weight: 650; }
+  .lang { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .lang button { border: 0; background: none; color: inherit; font: inherit; font-size: .85rem; padding: .3rem .65rem; cursor: pointer; }
+  .lang button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+
+  .hero { padding-top: clamp(2.5rem, 6vw, 5rem); }
+  .hero__text { display: grid; grid-template-columns: 1.35fr 1fr; gap: 1.5rem 4rem; align-items: end; }
+  h1 { font-size: clamp(2.3rem, 1.2rem + 4.3vw, 4.4rem); line-height: 1.04; letter-spacing: -.02em; }
+  .hero__text p { font-size: 1.15rem; max-width: 46ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.4rem; }
+  .btn { display: inline-block; padding: .7rem 1.25rem; border-radius: var(--radius); font-weight: 600; text-decoration: none; border: 1px solid var(--line); }
+  .btn:hover { border-color: currentColor; }
+  .btn--main { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+
+  .picker { display: grid; grid-template-columns: repeat(6, 1fr); gap: .5rem; margin: clamp(2rem, 4vw, 3.25rem) 0 1rem; }
+  .picker button { display: flex; align-items: center; gap: .65rem; min-width: 0; padding: .6rem .7rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--text); font: 600 .92rem/1.2 var(--body); text-align: left; cursor: pointer; }
+  .picker button:hover { border-color: var(--primary); }
+  .picker button[aria-pressed="true"] { border-color: var(--primary); box-shadow: inset 0 0 0 2px var(--primary); }
+  .picker img { width: 34px; height: 34px; flex: none; }
+
+  .screen { border: 1px solid var(--line); border-radius: calc(var(--radius) + 2px); overflow: hidden; background: var(--surface); box-shadow: 0 30px 70px -30px color-mix(in oklab, var(--primary) 45%, transparent); }
+  .screen__url { padding: .5rem 1rem; border-bottom: 1px solid var(--line); font: .85rem ui-monospace, Consolas, monospace; color: var(--muted); }
+  .screen__url b { color: var(--primary); }
+  .screen img { width: 100%; }
+  .stage { display: grid; aspect-ratio: 1440 / 900; }
+  .stage img { grid-area: 1 / 1; opacity: 0; transition: opacity .45s; }
+  .stage img.on { opacity: 1; }
+
+  .facts { display: grid; grid-template-columns: .8fr 1.9fr .8fr 1.5fr; gap: 1rem 2rem; padding: 1.4rem 0 0; }
+  .facts dt { color: var(--muted); font-size: .9rem; }
+  .facts dd { font-weight: 600; min-height: 3.2em; }
+
+  .block { padding-top: clamp(4.5rem, 10vw, 8rem); }
+  .lead { display: grid; gap: .9rem; max-width: 44rem; margin-bottom: 2.2rem; }
+  .lead p { font-size: 1.12rem; }
+  .shots { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2.75rem 2rem; }
+  .shots figure { display: grid; gap: 1rem; align-content: start; }
+  .shots figcaption { display: grid; gap: .35rem; max-width: 52ch; }
+  .shots figcaption a { font-size: .95rem; }
+  .w7 { grid-column: span 7; } .w5 { grid-column: span 5; } .w12 { grid-column: span 12; }
+  .crop { overflow: hidden; } .crop img { width: 100%; height: 100%; object-fit: cover; object-position: left top; }
+  .w7 .crop, .w5 .crop { height: clamp(16rem, 30vw, 24rem); }
+
+  .also { columns: 3 16rem; column-gap: 2.5rem; padding: 0; margin-top: 3rem; list-style: none; }
+  .also li { break-inside: avoid; padding: .55rem 0; border-top: 1px solid var(--line); }
+
+  .mobile { display: grid; grid-template-columns: 1fr 1.7fr; gap: 3rem; align-items: center; }
+  .mobile .lead { margin: 0; }
+  .phones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; align-items: start; }
+  .phones img { border-radius: 22px; border: 6px solid #14181f; width: 100%; }
+  .phones img:nth-child(2) { margin-top: 2.5rem; }
+
+  .levels { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 3rem; margin-top: 2rem; }
+  .levels p { max-width: 52ch; margin-top: .35rem; }
+
+  .run { display: grid; grid-template-columns: 1fr 1.25fr; gap: 2rem 4rem; align-items: start; }
+  .run .lead { margin: 0; }
+  pre { margin: 0; padding: 1.3rem 1.5rem; border-radius: var(--radius); background: #0f172a; color: #e2e8f0; font: .92rem/1.75 "Cascadia Code", Consolas, ui-monospace, monospace; overflow-x: auto; }
+  pre i { color: #94a3b8; font-style: normal; }
+
+  footer { margin-top: clamp(4.5rem, 10vw, 8rem); padding: 1.8rem 0 2.5rem; border-top: 1px solid var(--line); font-size: .95rem; color: var(--muted); }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: .8rem 2rem; justify-content: space-between; }
+  footer p { max-width: 62ch; }
+  footer nav { display: flex; gap: 1.4rem; }
+
+  /* Room for the widest brand font, so the broker buttons stay put when the font changes. */
+  @media (min-width: 1001px) { h1 { min-height: 4.16em; } .hero__text { align-items: start; } .hero__text p { padding-top: .5rem; } }
+  @media (max-width: 1000px) {
+    .picker { grid-template-columns: repeat(3, 1fr); }
+    .hero__text, .mobile, .run { grid-template-columns: 1fr; }
+    .facts { grid-template-columns: 1fr 1fr; } .facts dd { min-height: 0; }
+    .w7, .w5 { grid-column: span 12; }
+  }
+  @media (max-width: 640px) {
+    .bar .wrap { gap: 1rem; } .bar .home b, .bar .opt { display: none; }
+    .picker { grid-template-columns: repeat(2, 1fr); }
+    .levels { grid-template-columns: 1fr; }
+    .phones { gap: .6rem; } .phones img { border-width: 3px; border-radius: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body id="top">
+
+<header class="bar">
+  <div class="wrap">
+    <a class="home" href="#top">🦎 <b>TradeChameleon</b></a>
+    <a class="opt" href="#tools"><span class="en">Tools</span><span class="pl">Narzędzia</span></a>
+    <a class="opt" href="#console"><span class="en">Admin console</span><span class="pl">Panel administratora</span></a>
+    <a class="wiki" href="wiki/"><span class="en">Technical wiki</span><span class="pl">Wiki techniczne</span></a>
+    <a class="opt" href="https://github.com/DavIT-Futures/TradeChameleon">GitHub</a>
+    <div class="lang" role="group" aria-label="Language / Język">
+      <button type="button" data-set-lang="en">EN</button>
+      <button type="button" data-set-lang="pl">PL</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="hero wrap" id="brokers">
+  <div class="hero__text">
+    <h1><span class="en">One trading platform. Every broker's own colours.</span><span class="pl">Jedna platforma transakcyjna. Barwy każdego brokera.</span></h1>
+    <div>
+      <p><span class="en">TradeChameleon is a white-label trading platform. Each broker gets its own brand, currency, markets and limits, all from the same code. Pick one and watch this page change with it.</span><span class="pl">TradeChameleon to platforma transakcyjna white-label. Każdy broker ma własną markę, walutę, rynki i limity, a kod jest wspólny. Wybierz brokera, a ta strona zmieni się razem z nim.</span></p>
+      <div class="actions">
+        <a class="btn btn--main" href="#run"><span class="en">Run it locally</span><span class="pl">Uruchom u siebie</span></a>
+        <a class="btn" href="wiki/"><span class="en">Read the wiki</span><span class="pl">Otwórz wiki</span></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="picker" role="group" aria-label="Broker">
+    <button type="button" data-pick="aurora"><img src="img/aurora.svg" alt="" />Aurora Markets</button>
+    <button type="button" data-pick="kestrel"><img src="img/kestrel.svg" alt="" />Kestrel Trade</button>
+    <button type="button" data-pick="wisla"><img src="img/wisla.svg" alt="" />Wisła Invest</button>
+    <button type="button" data-pick="sakura"><img src="img/sakura.svg" alt="" />Sakura Wealth</button>
+    <button type="button" data-pick="alpenrose"><img src="img/alpenrose.svg" alt="" />Alpenrose Private Bank</button>
+    <button type="button" data-pick="pulse"><img src="img/pulse.svg" alt="" />Pulse</button>
+  </div>
+
+  <div class="screen">
+    <div class="screen__url"><b id="host">aurora</b>.localhost/markets/AAPL</div>
+    <div class="stage" id="stage">
+      <img class="on" data-shot="aurora" src="img/screens/trade-aurora.webp" srcset="img/screens/trade-aurora-800.webp 800w, img/screens/trade-aurora.webp 1920w" sizes="(max-width: 1280px) 100vw, 1240px" width="1920" height="1200" alt="Aurora Markets: Apple candlestick chart, market depth and order ticket" />
+    </div>
+  </div>
+
+  <dl class="facts" aria-live="polite">
+    <div><dt><span class="en">Number format and currency</span><span class="pl">Format liczb i waluta</span></dt><dd id="f-locale"></dd></div>
+    <div><dt><span class="en">Markets</span><span class="pl">Rynki</span></dt><dd id="f-markets"></dd></div>
+    <div><dt><span class="en">Spread markup</span><span class="pl">Marża na spreadzie</span></dt><dd id="f-spread"></dd></div>
+    <div><dt><span class="en">House rules</span><span class="pl">Zasady brokera</span></dt><dd id="f-rules"></dd></div>
+  </dl>
+</section>
+
+<section class="block wrap" id="tools">
+  <div class="lead">
+    <h2><span class="en">The tools traders expect, ready on day one</span><span class="pl">Narzędzia, których oczekuje inwestor, gotowe od pierwszego dnia</span></h2>
+    <p class="soft"><span class="en">37 instruments in eight asset classes, prices that tick every second, and a full set of order types. Each broker switches on only what it wants to offer.</span><span class="pl">37 instrumentów w ośmiu klasach aktywów, ceny odświeżane co sekundę i pełny zestaw typów zleceń. Każdy broker włącza tylko to, co chce oferować.</span></p>
+  </div>
+
+  <div class="shots">
+    <figure class="w12">
+      <div class="screen"><img src="img/screens/options.webp" loading="lazy" width="1600" height="709" alt="Option chain in Kestrel Trade: calls and puts with bid, ask, implied volatility and delta for each strike" /></div>
+      <figcaption>
+        <h3><span class="en">Option chains with the Greeks</span><span class="pl">Łańcuchy opcji z greckimi współczynnikami</span></h3>
+        <p class="soft"><span class="en">Calls and puts by strike and expiry, priced with Black-Scholes, with implied volatility, delta, gamma, theta and vega.</span><span class="pl">Opcje call i put według ceny wykonania i terminu, wyceniane modelem Blacka-Scholesa, ze zmiennością implikowaną, deltą, gammą, thetą i vegą.</span></p>
+        <a href="wiki/#options"><span class="en">How option pricing works</span><span class="pl">Jak działa wycena opcji</span></a>
+      </figcaption>
+    </figure>
+    <figure class="w7">
+      <div class="screen crop"><img src="img/screens/markets.webp" loading="lazy" width="1600" height="1000" alt="Market browser in Aurora Markets with asset class summaries, trends, bid and ask" /></div>
+      <figcaption>
+        <h3><span class="en">Every market in one browser</span><span class="pl">Wszystkie rynki w jednym miejscu</span></h3>
+        <p class="soft"><span class="en">Stocks, ETFs, forex, crypto, bonds, commodities and indices, with live bid and ask, trend lines and a watchlist.</span><span class="pl">Akcje, ETF-y, waluty, kryptowaluty, obligacje, surowce i indeksy, z cenami kupna i sprzedaży na żywo, wykresami trendu i listą obserwowanych.</span></p>
+        <a href="wiki/#catalogue"><span class="en">The market catalogue</span><span class="pl">Katalog rynków</span></a>
+      </figcaption>
+    </figure>
+    <figure class="w5">
+      <div class="screen crop"><img src="img/screens/compare.webp" loading="lazy" width="1400" height="926" alt="Comparison chart of SPY and AAPL, both starting at zero percent" /></div>
+      <figcaption>
+        <h3><span class="en">Side-by-side comparison</span><span class="pl">Porównanie na jednym wykresie</span></h3>
+        <p class="soft"><span class="en">Up to four instruments on one chart, all starting from zero.</span><span class="pl">Do czterech instrumentów na jednym wykresie, każdy liczony od zera.</span></p>
+        <a href="wiki/#screener-compare"><span class="en">Screener and compare</span><span class="pl">Skaner i porównywarka</span></a>
+      </figcaption>
+    </figure>
+    <figure class="w5">
+      <div class="screen crop"><img src="img/screens/calendar.webp" loading="lazy" width="1400" height="926" alt="Economic calendar with impact, actual, forecast and previous values" /></div>
+      <figcaption>
+        <h3><span class="en">Economic calendar and news</span><span class="pl">Kalendarz ekonomiczny i wiadomości</span></h3>
+        <p class="soft"><span class="en">Each release shows its impact and the instruments it can move.</span><span class="pl">Przy każdej publikacji widać jej wagę i instrumenty, które może poruszyć.</span></p>
+        <a href="wiki/#calendar-news"><span class="en">Calendar and news</span><span class="pl">Kalendarz i wiadomości</span></a>
+      </figcaption>
+    </figure>
+    <figure class="w7">
+      <div class="screen crop"><img src="img/screens/risk.webp" loading="lazy" width="1600" height="1000" alt="Portfolio in Alpenrose Private Bank with positions, margin level and a concentration warning" /></div>
+      <figcaption>
+        <h3><span class="en">Portfolio with a risk check</span><span class="pl">Portfel z kontrolą ryzyka</span></h3>
+        <p class="soft"><span class="en">Positions valued live in the broker's currency, the margin they would need as CFDs, and a warning when one holding dominates.</span><span class="pl">Pozycje wyceniane na żywo w walucie brokera, depozyt wymagany, gdyby były kontraktami CFD, i ostrzeżenie, gdy jedna pozycja dominuje.</span></p>
+        <a href="wiki/#risk-margin"><span class="en">Risk and margin</span><span class="pl">Ryzyko i depozyt</span></a>
+      </figcaption>
+    </figure>
+  </div>
+
+  <ul class="also">
+    <li><span class="en">Market, limit, stop and stop-limit orders</span><span class="pl">Zlecenia rynkowe, z limitem, stop i stop-limit</span></li>
+    <li><span class="en">Stop-loss and take-profit that close positions automatically</span><span class="pl">Stop-loss i take-profit, które same zamykają pozycję</span></li>
+    <li><span class="en">Candlestick charts with SMA, EMA and RSI</span><span class="pl">Wykresy świecowe z SMA, EMA i RSI</span></li>
+    <li><span class="en">Ten levels of market depth</span><span class="pl">Dziesięć poziomów głębokości rynku</span></li>
+    <li><span class="en">Price alerts inside the app</span><span class="pl">Alerty cenowe w aplikacji</span></li>
+    <li><span class="en">Screener by change, RSI, volatility and spread</span><span class="pl">Skaner według zmiany, RSI, zmienności i spreadu</span></li>
+    <li><span class="en">Account statement and realised profit</span><span class="pl">Wyciąg z konta i zrealizowany zysk</span></li>
+    <li><span class="en">Light and dark mode for every brand</span><span class="pl">Jasny i ciemny tryb dla każdej marki</span></li>
+    <li><span class="en">Market simulator with adjustable volatility</span><span class="pl">Symulator rynku z regulowaną zmiennością</span></li>
+  </ul>
+</section>
+
+<section class="block wrap mobile" id="mobile">
+  <div class="lead">
+    <h2><span class="en">Just as recognisable on a phone</span><span class="pl">Na telefonie równie rozpoznawalna</span></h2>
+    <p class="soft"><span class="en">The same screens adapt to a small display and keep the broker's colours, type and number formats.</span><span class="pl">Te same ekrany dopasowują się do małego wyświetlacza i zachowują kolory, krój pisma oraz format liczb brokera.</span></p>
+  </div>
+  <div class="phones">
+    <img src="img/screens/phone-pulse.webp" loading="lazy" width="640" height="1385" alt="Pulse on a phone: dark theme with a candlestick chart" />
+    <img src="img/screens/phone-wisla.webp" loading="lazy" width="640" height="1385" alt="Wisła Invest on a phone: portfolio value in złoty" />
+    <img src="img/screens/phone-sakura.webp" loading="lazy" width="640" height="1385" alt="Sakura Wealth on a phone: pink theme with a candlestick chart" />
+  </div>
+</section>
+
+<section class="block wrap" id="console">
+  <div class="lead">
+    <h2><span class="en">Change a brand without a release</span><span class="pl">Zmień markę bez nowego wdrożenia</span></h2>
+    <p class="soft"><span class="en">Logo, colours, fonts, markets, spreads, limits and features are settings. Edit them with a live preview and they apply from the next request.</span><span class="pl">Logo, kolory, czcionki, rynki, spready, limity i funkcje to ustawienia. Edytujesz je z podglądem na żywo i działają od następnego żądania.</span></p>
+  </div>
+  <div class="screen"><img src="img/screens/console.webp" loading="lazy" width="1920" height="1200" alt="Platform console: six brokers and the brand editor with a live preview" /></div>
+  <div class="levels">
+    <div>
+      <h3><span class="en">For the platform owner</span><span class="pl">Dla właściciela platformy</span></h3>
+      <p class="soft"><span class="en">A separate console with all brokers side by side, their differences, their users and a log of every change.</span><span class="pl">Osobna konsola ze wszystkimi brokerami obok siebie, ich różnicami, użytkownikami i dziennikiem każdej zmiany.</span></p>
+    </div>
+    <div>
+      <h3><span class="en">For each broker</span><span class="pl">Dla każdego brokera</span></h3>
+      <p class="soft"><span class="en">Maintainers manage their own brand and users on their own site, and cannot reach anyone else's.</span><span class="pl">Opiekun zarządza własną marką i użytkownikami na własnej stronie i nie ma dostępu do innych brokerów.</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="block wrap run" id="run">
+  <div class="lead">
+    <h2><span class="en">Try it on your computer</span><span class="pl">Wypróbuj na swoim komputerze</span></h2>
+    <p class="soft"><span class="en">The code is open under the MIT licence. You need JDK 25, Node 24 and Docker. The backend is Java with Spring Boot, and the same client exists in both Angular and React.</span><span class="pl">Kod jest otwarty na licencji MIT. Potrzebujesz JDK 25, Node 24 i Dockera. Backend działa na Javie i Spring Boot, a ten sam klient istnieje w wersji Angular i React.</span></p>
+    <div class="actions">
+      <a class="btn btn--main" href="https://github.com/DavIT-Futures/TradeChameleon"><span class="en">Get the code on GitHub</span><span class="pl">Pobierz kod z GitHuba</span></a>
+      <a class="btn" href="wiki/#quickstart"><span class="en">Full setup guide</span><span class="pl">Pełna instrukcja</span></a>
+    </div>
+  </div>
+<pre><code>git clone https://github.com/DavIT-Futures/TradeChameleon
+cd TradeChameleon
+docker compose up -d
+
+<i># terminal 1</i>
+cd backend; .\mvnw spring-boot:run
+
+<i># terminal 2</i>
+cd react-client; npm install; npm run dev
+
+<i># http://<span id="run-host">aurora</span>.localhost:5173</i></code></pre>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><span class="en">TradeChameleon is a training project. The brokers, users and prices are fictional, and no real orders are placed.</span><span class="pl">TradeChameleon to projekt szkoleniowy. Brokerzy, użytkownicy i ceny są fikcyjni, a żadne zlecenia nie trafiają na prawdziwy rynek.</span></p>
+    <nav>
+      <a href="wiki/">Wiki</a>
+      <a href="https://github.com/DavIT-Futures/TradeChameleon">GitHub</a>
+      <a href="https://github.com/DavIT-Futures/TradeChameleon/releases"><span class="en">Releases</span><span class="pl">Wydania</span></a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  const root = document.documentElement;
+  const $ = (id) => document.getElementById(id);
+  const both = (en, pl) => `<span class="en">${en}</span><span class="pl">${pl}</span>`;
+
+  // ---- language: same key as the wiki, so the choice carries over ----
+  const setLang = (lang) => {
+    root.dataset.lang = root.lang = lang;
+    document.querySelectorAll('[data-set-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setLang === lang)));
+    try { localStorage.setItem('tc.guide.lang', lang); } catch {}
+  };
+  let saved = null;
+  try { saved = localStorage.getItem('tc.guide.lang'); } catch {}
+  setLang(saved === 'pl' ? 'pl' : 'en');
+  document.querySelectorAll('[data-set-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.setLang)));
+
+  // ---- brokers: seed settings from the Flyway migrations ----
+  const M = {
+    stock: ['stocks', 'akcje'], etf: ['ETFs', 'ETF-y'], fx: ['forex', 'waluty'], crypto: ['crypto', 'kryptowaluty'],
+    bond: ['bonds', 'obligacje'], commodity: ['commodities', 'surowce'], index: ['indices', 'indeksy'], option: ['options', 'opcje'],
+  };
+  const brokers = {
+    aurora: { name: 'Aurora Markets', locale: 'en-GB · GBP', markets: 'stock etf fx crypto commodity index option', bps: 5, rules: ['All tools, no order limits', 'Wszystkie narzędzia, bez limitów zleceń'] },
+    kestrel: { name: 'Kestrel Trade', locale: 'de-DE · EUR', markets: 'stock etf crypto index option', bps: 12, rules: ['Up to 20 pending orders', 'Do 20 oczekujących zleceń'] },
+    wisla: { name: 'Wisła Invest', locale: 'pl-PL · PLN', markets: 'stock etf bond fx commodity index', bps: 20, rules: ['Market orders only, up to 200,000 PLN each', 'Tylko zlecenia rynkowe, do 200 000 PLN każde'] },
+    sakura: { name: 'Sakura Wealth', locale: 'ja-JP · JPY', markets: 'stock etf bond index', bps: 0, rules: ['Portfolio only, no trading', 'Tylko portfel, bez składania zleceń'] },
+    alpenrose: { name: 'Alpenrose Private Bank', locale: 'de-CH · CHF', markets: 'stock etf bond index', bps: 8, rules: ['Up to 50,000 CHF per order, 5 pending orders', 'Do 50 000 CHF na zlecenie, 5 oczekujących zleceń'] },
+    pulse: { name: 'Pulse', locale: 'en-US · USD', markets: 'stock etf crypto', bps: 35, rules: ['Market orders only, up to 2,000 USD each', 'Tylko zlecenia rynkowe, do 2000 USD każde'] },
+  };
+
+  /** The screenshot of a broker is created on first use, so the page starts with one image, not six. */
+  const shot = (id) => {
+    let img = $('stage').querySelector(`[data-shot="${id}"]`);
+    if (!img) {
+      img = $('stage').firstElementChild.cloneNode();
+      img.className = '';
+      img.dataset.shot = id;
+      img.alt = `${brokers[id].name}: Apple candlestick chart, market depth and order ticket`;
+      img.srcset = `img/screens/trade-${id}-800.webp 800w, img/screens/trade-${id}.webp 1920w`;
+      img.src = `img/screens/trade-${id}.webp`;
+      $('stage').append(img);
+    }
+    return img;
+  };
+
+  let current;
+  const pick = async (id) => {
+    current = id;
+    const b = brokers[id];
+    const img = shot(id);
+    try { await img.decode(); } catch {}
+    if (current !== id) return; // another broker was picked while this image was loading
+    root.dataset.broker = id;
+    $('stage').querySelectorAll('img').forEach((el) => {
+      el.classList.toggle('on', el === img);
+      el.setAttribute('aria-hidden', String(el !== img));
+    });
+    document.querySelectorAll('[data-pick]').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.pick === id)));
+    $('host').textContent = $('run-host').textContent = id;
+    $('f-locale').textContent = b.locale;
+    const list = b.markets.split(' ').map((m) => M[m]);
+    $('f-markets').innerHTML = both(list.map((m) => m[0]).join(', '), list.map((m) => m[1]).join(', '));
+    $('f-spread').innerHTML = b.bps ? both(`${b.bps} bps`, `${b.bps} pb`) : both('None', 'Brak');
+    $('f-rules').innerHTML = both(...b.rules);
+  };
+  document.querySelectorAll('[data-pick]').forEach((b) => {
+    b.addEventListener('click', () => pick(b.dataset.pick));
+    b.addEventListener('pointerenter', () => shot(b.dataset.pick), { once: true }); // preload on hover
+  });
+  pick('aurora');
+</script>
+</body>
+</html>
