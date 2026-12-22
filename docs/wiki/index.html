@@ -2711,11 +2711,16 @@ void on(UserDeleted event) {
   window.hljs?.highlightAll();
   const dark = matchMedia('(prefers-color-scheme: dark)').matches;
   mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default', securityLevel: 'strict' });
-  // Diagrams change the page height: return to the linked chapter unless the reader has already moved on.
-  let moved = false;
-  for (const type of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(type, () => { moved = true; }, { once: true, passive: true });
+  // Diagrams change the page height: hold the linked chapter in place until the layout settles or the reader moves.
+  let hold = location.hash !== '';
+  const release = () => { hold = false; };
+  for (const type of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(type, release, { once: true, passive: true });
+  const toChapter = () => { if (hold) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' }); };
+  new ResizeObserver(toChapter).observe(document.querySelector('main'));
+  addEventListener('load', toChapter);
   await mermaid.run({ querySelector: '.mermaid' }).catch((e) => console.error('diagram', e));
-  if (location.hash && !moved) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+  toChapter();
+  setTimeout(() => { toChapter(); release(); }, 1500);
 </script>
 </body>
 </html>
