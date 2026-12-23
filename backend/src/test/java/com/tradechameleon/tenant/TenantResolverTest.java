@@ -75,4 +75,17 @@ class TenantResolverTest {
         assertThatThrownBy(() -> resolver.resolve(r)).isInstanceOf(DomainException.class)
                 .hasMessageContaining("nope");
     }
+
+    @Test
+    void blankQueryParameterFallsBackToHeaderAndUnknownHeaderIsRejected() {
+        var withBlankParam = request("localhost");
+        withBlankParam.setParameter("tenant", "   ");
+        withBlankParam.addHeader(TenantResolver.HEADER, "sakura");
+        assertThat(resolver.resolve(withBlankParam).id()).isEqualTo("sakura");
+
+        var withUnknownHeader = request("localhost");
+        withUnknownHeader.addHeader(TenantResolver.HEADER, "mystery");
+        assertThatThrownBy(() -> resolver.resolve(withUnknownHeader)).isInstanceOf(DomainException.class)
+                .hasMessageContaining("mystery");
+    }
 }
