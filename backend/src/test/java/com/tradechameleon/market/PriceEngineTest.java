@@ -1,6 +1,7 @@
 package com.tradechameleon.market;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -70,5 +71,16 @@ class PriceEngineTest {
         engine.tick();
         engine.tick();
         assertThat(published).hasSize(2).allMatch(PricesTicked.class::isInstance);
+    }
+
+    @Test
+    void unknownSymbolThrowsIllegalArgumentException() {
+        var engine = engine(7, 1.0);
+        assertThatThrownBy(() -> engine.mid("UNKNOWN"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("UNKNOWN");
+        assertThatThrownBy(() -> engine.history("UNKNOWN", 5))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("UNKNOWN");
     }
 }
