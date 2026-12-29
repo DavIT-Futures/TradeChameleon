@@ -58,4 +58,22 @@ class StatsAndMarginTest {
         assertThat(MarginRules.leverage(aapl)).isEqualTo(5);
         assertThat(MarginRules.leverage(btc)).isEqualTo(2);
     }
+
+    @Test
+    void marginRatesCoverOptionsIndicesGoldCommoditiesEtfsAndBonds() {
+        var spx = new Instrument("SPX", "S&P 500", AssetClass.INDEX, "INDEX", "USD", 2, BigDecimal.TEN);
+        var gold = new Instrument("XAUUSD", "Gold", AssetClass.COMMODITY, "METALS", "USD", 2, BigDecimal.TEN);
+        var oil = new Instrument("WTI", "Crude Oil", AssetClass.COMMODITY, "ENERGY", "USD", 2, BigDecimal.TEN);
+        var etf = new Instrument("SPY", "SPDR S&P 500", AssetClass.ETF, "NYSE", "USD", 2, BigDecimal.TEN);
+        var bond = new Instrument("US10Y", "US 10Y Note", AssetClass.BOND, "CBOT", "USD", 2, BigDecimal.TEN);
+        var opt = new Instrument("AAPL_C", "Apple Call", AssetClass.OPTION, "OPRA", "USD", 2, BigDecimal.TEN);
+
+        assertThat(MarginRules.leverage(spx)).isEqualTo(20);
+        assertThat(MarginRules.leverage(gold)).isEqualTo(20);
+        assertThat(MarginRules.leverage(oil)).isEqualTo(10);
+        assertThat(MarginRules.leverage(etf)).isEqualTo(5);
+        assertThat(MarginRules.leverage(bond)).isEqualTo(10);
+        assertThat(MarginRules.marginRate(opt)).isEqualByComparingTo(BigDecimal.ONE);
+        assertThat(MarginRules.leverage(opt)).isEqualTo(1);
+    }
 }
